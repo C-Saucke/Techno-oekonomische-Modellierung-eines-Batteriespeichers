@@ -73,13 +73,12 @@ if __name__ == "__main__":
             SELECT MIN(ts_utc AT TIME ZONE 'Europe/Berlin') AS von,MAX(ts_utc 
             AT TIME ZONE 'Europe/Berlin') AS bis FROM {table}
         """).show()
-        con.sql("""
-            CREATE OR REPLACE TABLE sources AS SELECT * FROM (VALUES('prices_da',
-            'Energy-Charts API (Fraunhofer ISE); Daten: Bundesnetzagentur | SMARD.de',
-            'CC BY 4.0', 'Gebotszone DE-LU, Day-Ahead, 01.01.2023 bis 31.10.2026',
-            DATE '2026-11-25'), ('load_actual', 'SMARD Downloadcenter, Realisierter Stromverbrauch', 
-            'CC BY 4.0, Bundesnetzagentur | SMARD.de', 'Viertelstunde, 
-            englisches Format, 01.01.2023 bis 23.11.2026',DATE '2026-11-25')) 
-            AS t(table_name, source, license, settings, retrieved_on)
-            """) #Quellen und Lizenzen als Tabelle
+    con.sql("""
+        CREATE OR REPLACE TABLE sources AS SELECT * FROM (VALUES('prices_da',
+        'Energy-Charts API (Fraunhofer ISE); Daten: Bundesnetzagentur | SMARD.de',
+        'CC BY 4.0', 'Gebotszone DE-LU, Day-Ahead, 01.01.2023 bis 31.10.2026',
+        DATE '2026-11-25'), ('load_actual', 'SMARD Downloadcenter, Realisierter Stromverbrauch', 
+        'CC BY 4.0, Bundesnetzagentur | SMARD.de', 'Viertelstunde, englisches Format, 01.01.2023 bis 23.11.2026',DATE '2026-11-25')) 
+        AS t(table_name, source, license, settings, retrieved_on)
+        """) #Quellen und Lizenzen als Tabelle
     con.close()
