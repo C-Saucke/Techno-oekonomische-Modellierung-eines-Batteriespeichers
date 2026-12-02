@@ -42,6 +42,8 @@ def solve_day(prices, p, dt=0.25, k_deg=None):
     }
 
 #Test des Day-Ahead-Modells
+    #result should be: profit: 100; charge: 1, 0; discharge: 0, 1; energy: 1, 0
+
 if __name__ == "__main__":
     p_test = {
         "power_mw": 1,
@@ -51,5 +53,27 @@ if __name__ == "__main__":
         "eta": 1,
         "k_deg": 0
     }
+    prices_t = [0, 100] #2 Stunden: Stunde 1 = 0€, 2= 100€
+    print(solve_day(prices_t, p_test, dt=1))
+    #test mit eta=0.95
+    p_test = {
+        "power_mw": 1,
+        "soc_min_mwh": 0,
+        "soc_max_mwh": 1,
+        "soc_start_end_mwh": 0,
+        "eta": 0.95,
+        "k_deg": 0
+    }
     prices_t = [0, 100]
-    print(solve_day(prices_t, p_test, dt=1, k_deg=None))
+    print(solve_day(prices_t, p_test, dt=1))
+    #test von Schlater u
+    p_test = {
+        "power_mw": 1,
+        "soc_min_mwh": 0,
+        "soc_max_mwh": 2,
+        "soc_start_end_mwh": 1,
+        "eta": 0.95,
+        "k_deg": 0
+    }
+    prices_t = [-50, -50, -50, -50] #4 Stunden, konstant bei -50€ --> Geld für Stromabnahme, Netzentlastung
+    print(solve_day(prices_t, p_test, dt=1))
