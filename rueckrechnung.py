@@ -47,12 +47,15 @@ if ZEIGE_EIN_TAG:
 #alle Tage
 print("----------ALLE TAGE----------")
 ergebnisse = []
+laden_alle, entladen_alle, ladezustand_alle = [], [], []   # Fahrplan aller Viertelstunden
+
 df_aT = con.sql("""
     SELECT CAST(ts_utc AT TIME ZONE 'Europe/Berlin' AS DATE) AS tag, ARRAY_AGG(price_eur_mwh ORDER BY ts_utc) AS prices
     FROM prices_da
     GROUP BY tag
     ORDER BY tag
 """).df()
+fahrplan = con.sql("SELECT ts_utc, price_eur_mwh FROM prices_da ORDER BY ts_utc").df()   # alle Viertelstunden in Zeitreihenfolge
 con.close()
 print(df_aT.head(2), len(df_aT))
 
@@ -62,7 +65,16 @@ for tag, preise_tag in zip(df_aT["tag"], df_aT["prices"]):
         result = solve_day(preise, p)
     except RuntimeError:
         print("Keine Lösung am", tag, "| Werte:", len(preise), "| min:", min(preise), "| max:", max(preise))
+        leer = [float("nan")] * len(preise)   # Platzhalter, damit der Fahrplan lückenlos bleibt
+        laden_alle += leer
+        entladen_alle += leer
+        ladezustand_alle += leer
         continue
+
+    # Fahrplan des Tages an den Gesamtfahrplan anhängen
+    laden_alle += result["charge"]
+    entladen_alle += result["discharge"]
+    ladezustand_alle += result["energy"]
 
     # Erlös: Preis × Dauer × (Entladen − Laden), über alle Viertelstunden summiert
     erloes = sum(preis * 0.25 * (d - c)
@@ -84,10 +96,18 @@ for tag, preise_tag in zip(df_aT["tag"], df_aT["prices"]):
         "alterung": alterung,
         "geladen_mwh": geladen,
         "entladen_mwh": entladen,
-        "vollzyklen": entladen / p["energy_usable_mwh"]
+        "vollzyklen": entladen / p["energy_usable_mwh"],
+        "spread": max(preise) - min(preise),   # höchster minus niedrigster Preis des Tages
         })
 
 tage = pd.DataFrame(ergebnisse)
 print(tage.head(2), len(tage))
+tage.to_csv("data/rueckrechnung_2023-2026_voraussicht.csv", index=False) #Ergebnisse in CSV speichern
 
-tage.to_csv("data/rueckrechnung_2023-2026.csv", index=False) #Ergebnisse in CSV speichern
+# Fahrplan je Viertelstunde speichern (für die Grafik zum Tagesablauf)
+assert len(laden_alle) == len(fahrplan), "Fahrplan und Zeitstempel sind unterschiedlich lang"
+fahrplan["laden_mw"] = laden_alle
+fahrplan["entladen_mw"] = entladen_alle
+fahrplan["ladezustand_mwh"] = ladezustand_alle
+fahrplan.to_csv("data/fahrplan_2023-2026_voraussicht.csv", index=False)
+print(len(fahrplan), "Viertelstunden im Fahrplan gespeichert")
