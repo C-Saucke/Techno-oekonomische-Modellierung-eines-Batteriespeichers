@@ -15,8 +15,10 @@ BESCHREIBUNG = {
     "k_deg": "Alterungskosten je entladener MWh in €/MWh, Basiswert bei 4.000 Zyklen",
     "k_deg_low_cycles": "Alterungskosten in €/MWh bei 3.000 Zyklen (oberes Ende der Spanne)",
     "k_deg_high_cycles": "Alterungskosten in €/MWh bei 5.000 Zyklen (unteres Ende der Spanne)",
-    "k_deg_eu": "Alterungskosten in €/MWh bei 4.000 Zyklen mit europäischem Preisaufschlag (+56 %)",
+    "k_deg_europe": "Alterungskosten in €/MWh bei 4.000 Zyklen mit europäischem Preisaufschlag (+56 %)",
     "k_grid": "Liste von k-Werten in €/MWh für die Sensitivitätsanalyse in Schritt 6",
+    "cycle_life": "Zyklenlebensdauer in Vollzyklen (Basiswert)",
+    "warranty_years": "Garantiedauer in Jahren laut Datenblatt",
 }
 
 def erklaere(name: str) -> str:
@@ -45,13 +47,14 @@ def load_config(path=BASE / "config.yaml") -> dict:
     europe_markup = cfg["degradation"]["europe_markup"]["value"]
     usd_per_eur = cfg["degradation"]["usd_per_eur"]["value"]
     k_grid = cfg["sensitivity"]["k_deg_eur_per_mwh"]["values"]
+    warranty_years = cfg["degradation"]["warranty_years"]["value"]
     #2. Rechnungen
     eta = sqrt(rte_ac) #Wirkungsgrad je Richtung
     pack_price_eur_per_mwh = pack_price_usd_per_kwh * 1000 /usd_per_eur
     k_deg = pack_price_eur_per_mwh / (cycles * depth_of_discharge) # Alterungskosten
     k_deg_low_cycles = pack_price_eur_per_mwh / (cycles_low * depth_of_discharge)
     k_deg_high_cycles = pack_price_eur_per_mwh / (cycles_high * depth_of_discharge)
-    k_deg_eu = k_deg * (1+ europe_markup) #Alterungskosten mit EU Aufschlag
+    k_deg_europe = k_deg * (1+ europe_markup) #Alterungskosten mit EU Aufschlag
     
     #alles in ein Dictionary einlesen
     return {
@@ -65,8 +68,10 @@ def load_config(path=BASE / "config.yaml") -> dict:
         "k_deg": k_deg,
         "k_deg_low_cycles": k_deg_low_cycles,
         "k_deg_high_cycles": k_deg_high_cycles,
-        "k_deg_europe": k_deg_eu,
+        "k_deg_europe": k_deg_europe,
         "k_grid": k_grid,
+        "cycle_life": cycles,
+        "warranty_years": warranty_years,
     }
 
 if __name__ == "__main__":

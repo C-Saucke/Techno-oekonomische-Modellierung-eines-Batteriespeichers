@@ -96,7 +96,8 @@ ax.set_yticklabels(["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Se
 leiste = fig.colorbar(bild, ax=ax)
 leiste.set_label("mittlere Leistung in MW\n← laden · entladen →")
 ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
-fig.savefig("abbildungen/tagesablauf.png", dpi=150, bbox_inches="tight")
+fig.savefig("abbildungen/tagesablauf.png", dpi=150, bbox_inches="tight") 
+# Die Lade-Linie um 23 Uhr, ist das aufladen auf 50 %, dass die Tagesregel erzwingt (README) --> nicht realistisch, aber für die Simulation notwendig. 
 
 
 # Grafik 4: Gewinn nach Wochentag

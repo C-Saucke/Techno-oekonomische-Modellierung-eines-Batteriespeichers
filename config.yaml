@@ -1,7 +1,7 @@
 #Batterieparameter
 product:  
   name: "Tesla Megapack 2 XL, 2 Hours"
-  rated_power_kwh: 1927
+  rated_power_kw: 1927
   nominal_energy_kwh:  3854
   datasheet: "Tesla, Megapack 2 XL Datasheet, Rev. 1.5.1, 10.02.2023"
   url: "https://portal.ct.gov/-/media/csc/3_petitions-medialibrary/petitions_medialibrary/mediapetitionnos1601-1700/pe1607/petitionersubmissions/supplement-attachment-a---megapack_2_xl_datasheet.pdf"
@@ -90,4 +90,5 @@ degradation:
 sensitivity:
   k_deg_eur_per_mwh:
     values: [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+    note: "Testraster; der berechnete Basiswert k_deg (15,04 €/MWh) wird im Skript zusätzlich gerechnet"
     source: "Eigene Annahme"
