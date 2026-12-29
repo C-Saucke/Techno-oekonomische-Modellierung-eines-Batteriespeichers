@@ -32,11 +32,26 @@ jahr_prog = prog["tag"].dt.year.rename("jahr")
 mae = prog.pivot_table(index=jahr_prog, columns="prognose", values="mae", aggfunc="mean")
 rho = prog.pivot_table(index=jahr_prog, columns="prognose", values="rho", aggfunc="mean")
 
+# Rangkorrelation auch für GBM: wie in prognose.py je Tag berechnet, danach je Jahr gemittelt
+gbm_prog = pd.read_csv("data/prognose_gbm.csv")
+rho_tage = []
+for (variante, tag), gruppe in gbm_prog.groupby(["variante", "tag"]):
+    rho_tage.append({
+        "tag": tag,
+        "prognose": "GBM " + variante,
+        "rho": gruppe["prognose"].rank().corr(gruppe["echt"].rank()),   # stimmt die Reihenfolge?
+    })
+rho_tage = pd.DataFrame(rho_tage)
+assert len(rho_tage) == len(gbm)            # je Variante und Tag genau ein Wert, wie im Backtest
+rho_tage["jahr"] = pd.to_datetime(rho_tage["tag"]).dt.year
+rho_gbm = rho_tage.pivot_table(index="jahr", columns="prognose", values="rho", aggfunc="mean")
+rho_alle = pd.concat([rho, rho_gbm], axis=1)[["D-1", "D-7", "GBM ohne Wetter", "GBM mit Wetter"]]
+
 print("Gewinn in € pro Jahr\n", gewinn.round(0), "\n")
 print("Erfassungsquote in %\n", quote.round(1), "\n")
 print("Vollzyklen pro Jahr\n", zyklen.round(0), "\n")
 print("MAE in €/MWh\n", mae.round(1), "\n")
-print("Rangkorrelation rho\n", rho.round(2))
+print("Rangkorrelation rho aller Strategien\n", rho_alle.round(3))
 
 
 # GRAFIKEN
