@@ -4,7 +4,7 @@
 
 **Question:** How much does a 1 MW / 2 MWh battery earn in German day-ahead trading if it bids using forecasts only and prices in its own degradation?
 
-**Result:** Using forecasts, the battery earns 37,000 to 86,000 € per MW and year after degradation costs (2023 to October 2026). That is 73 to 86 % of what perfect foresight would allow. Only the weather forecast gives a clear advantage over simple forecasts: around 3,000 € per MW more in 2025 and around 2,000 € in 2026. A gradient boosting model without weather is more accurate than the simple forecasts but does not earn systematically more.
+**Result:** With the best forecast (gradient boosting with weather forecasts), the battery earns around 63,700 € per MW after degradation costs in 2025 and around 86,500 € in 2026 (annualised). That is 86 % and 84 % of what perfect foresight would allow; simple forecasts based on the previous day or week reach 73 to 82 %. Only the weather forecast gives a clear advantage over simple forecasts: around 3,000 € per MW more in 2025 and around 2,000 € in 2026 than the best strategy without weather. A gradient boosting model without weather is more accurate than the simple forecasts but does not earn systematically more.
 
 ![Capture rate of all strategies](abbildungen/prognose_quote_strategien.png)
 
@@ -21,7 +21,7 @@ Profit after degradation costs in € per MW and year, capture rate in brackets 
 | 2025 | 74,329 | 58,443 (78.6 %) | 59,949 (80.7 %) | 60,664 (81.6 %) | 63,660 (85.6 %) |
 | 2026* | 103,120 | 84,439 (81.9 %) | 83,495 (81.0 %) | 83,605 (81.1 %) | 86,468 (83.9 %) |
 
-Comparison period 08.01.2023–31.10.2026. *2026: January to October, scaled to 365 days. Naive D-1 / D-7: price at the same time of day on the previous day or one week earlier. GBM: gradient boosting (gradient boosting machine), tested from 2024 without weather and from 2025 with weather.
+Profit = day-ahead revenue minus degradation costs, i.e. a contribution margin before grid fees, operation and maintenance, trading costs and investment. Comparison period 08.01.2023–31.10.2026. *2026: January to October, scaled to 365 days; as November and December are missing, the scaling may be seasonally biased. Naive D-1 / D-7: price at the same time of day on the previous day or one week earlier. GBM: gradient boosting (gradient boosting machine), tested from 2024 without weather and from 2025 with weather.
 
 ### More accurate does not mean more profitable
 
@@ -100,6 +100,7 @@ Sources: Modo Energy, [German BESS revenues fell to €149k/MW/yr in October 202
 - Rolling backtest: plan the schedule with the forecast, then settle it at actual prices. For delivery day D only information published by 12:00 on the previous day (gate closure) is used.
 - Gradient boosting (`HistGradientBoostingRegressor`, scikit-learn, default settings). Features: hour, quarter-hour, weekday, month, public holiday, price at the same time on the previous day and one week earlier, load forecast; with weather additionally wind, global radiation and temperature as 48-hour-ahead forecasts. Rolling training: for each test month the model learns from all earlier months.
 - Tests (`pytest`): six model tests with known solutions and random prices (energy balance, state of charge within limits, throughput does not rise with degradation costs) and four data leakage tests (no forecast schedule earns more than perfect foresight on any day, previous-day price checked against the database, only 48-hour weather forecasts, no residual load among the features).
+- Parts of the data analysis and the data cleaning were carried out using Claude Code.
 
 ## Data
 

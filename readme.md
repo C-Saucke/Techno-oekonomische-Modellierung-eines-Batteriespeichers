@@ -4,7 +4,7 @@
 
 **Frage:** Wie viel verdient ein Batteriespeicher mit 1 MW / 2 MWh im deutschen Day-Ahead-Handel, wenn er nur mit Prognosen bietet und seine Alterung einpreist?
 
-**Ergebnis:** Mit Prognosen verdient der Speicher nach Alterungskosten 37.000 bis 86.000 € pro MW und Jahr (2023 bis Oktober 2026). Das sind 73 bis 86 % dessen, was bei perfekter Voraussicht möglich wäre. Einen deutlichen Vorteil gegenüber einfachen Prognosen bringt nur die Wetterprognose: 2025 rund 3.000 €, 2026 rund 2.000 € pro MW mehr. Ein Gradient-Boosting-Modell ohne Wetter ist zwar genauer als die einfachen Prognosen, verdient aber nicht systematisch mehr.
+**Ergebnis:** Mit der besten Prognose (Gradient Boosting mit Wetterprognose) verdient der Speicher nach Alterungskosten 2025 rund 63.700 € pro MW, 2026 hochgerechnet rund 86.500 €. Das sind 86 % bzw. 84 % dessen, was bei perfekter Voraussicht möglich wäre; einfache Prognosen aus Vortag oder Vorwoche erreichen 73 bis 82 %. Einen deutlichen Vorteil gegenüber einfachen Prognosen bringt nur die Wetterprognose: 2025 rund 3.000 €, 2026 rund 2.000 € pro MW mehr als die beste Strategie ohne Wetter. Ein Gradient-Boosting-Modell ohne Wetter ist zwar genauer als die einfachen Prognosen, verdient aber nicht systematisch mehr.
 
 ![Erfassungsquote aller Strategien](abbildungen/prognose_quote_strategien.png)
 
@@ -19,7 +19,7 @@ Gewinn nach Alterungskosten in € pro MW und Jahr, in Klammern die Erfassungsqu
 | 2025 | 74.329 | 58.443 (78,6 %) | 59.949 (80,7 %) | 60.664 (81,6 %) | 63.660 (85,6 %) |
 | 2026* | 103.120 | 84.439 (81,9 %) | 83.495 (81,0 %) | 83.605 (81,1 %) | 86.468 (83,9 %) |
 
-Vergleichszeitraum 08.01.2023–31.10.2026. *2026: Januar bis Oktober, auf 365 Tage hochgerechnet. Naiv D-1 / D-7: Preis derselben Uhrzeit am Vortag bzw. vor einer Woche. GBM: Gradient Boosting (Gradient Boosting Machine), ohne Wetter ab 2024, mit Wetter ab 2025 getestet.
+Gewinn = Day-Ahead-Erlös minus Alterungskosten, also ein Deckungsbeitrag vor Netzentgelten, Betriebs- und Wartungskosten, Handelskosten und Investition. Vergleichszeitraum 08.01.2023–31.10.2026. *2026: Januar bis Oktober, auf 365 Tage hochgerechnet; weil November und Dezember fehlen, kann die Hochrechnung saisonal verzerrt sein. Naiv D-1 / D-7: Preis derselben Uhrzeit am Vortag bzw. vor einer Woche. GBM: Gradient Boosting (Gradient Boosting Machine), ohne Wetter ab 2024, mit Wetter ab 2025 getestet.
 
 ### Genauer heißt nicht profitabler
 
@@ -98,6 +98,7 @@ Quellen: Modo Energy, [German BESS revenues fell to €149k/MW/yr in October 202
 - Rollierender Backtest: Fahrplan mit der Prognose planen, danach mit den echten Preisen abrechnen. Für den Liefertag D wird nur verwendet, was am Vortag um 12:00 Uhr (Gebotsschluss) bekannt ist.
 - Gradient Boosting (`HistGradientBoostingRegressor`, scikit-learn, Standardeinstellungen). Merkmale: Stunde, Viertelstunde, Wochentag, Monat, Feiertag, Preis derselben Uhrzeit am Vortag und vor einer Woche, Lastprognose; mit Wetter zusätzlich Wind, Globalstrahlung und Temperatur als 48-Stunden-Prognose. Training rollierend: Für jeden Testmonat lernt das Modell aus allen Monaten davor.
 - Tests (`pytest`): sechs Modelltests mit bekannten Lösungen und Zufallspreisen (Energiebilanz, Ladezustand in den Grenzen, Durchsatz sinkt mit steigenden Alterungskosten) sowie vier Tests gegen Datenleck (kein Prognose-Fahrplan verdient an einem Tag mehr als die perfekte Voraussicht, Vortagespreis gegen Datenbank, nur 48-Stunden-Wetterprognosen, keine Residuallast unter den Merkmalen).
+- Teile der Datenanalyse und die Datenbereinigung wurden mit Claude Code durchgeführt.
 
 ## Daten
 
